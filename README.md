@@ -38,16 +38,24 @@ discharging.
 
 ## Installation
 
-### HACS (custom repository)
-1. HACS → ⋮ → **Custom repositories**.
-2. Add `https://github.com/formiification/ha-zyc-simpo`, category **Integration**.
-3. Install **ZYC Simpo 5000**, then restart Home Assistant.
+### Marketplace / HACS (one click)
+[![Open your Home Assistant instance and open this repository.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=formiification&repository=ha-zyc-simpo&category=integration)
+
+The button opens the repository in the **Marketplace** (Home Assistant 2026.11+,
+*Settings → Marketplace*) or in **HACS** on older versions, and offers to add it
+if it is not known yet. Install **ZYC Simpo 5000**; no restart is needed for a
+first install.
+
+Prefer to do it by hand? In HACS: ⋮ → **Custom repositories** → add
+`https://github.com/formiification/ha-zyc-simpo` with category **Integration**.
 
 ### Manual
 Copy `custom_components/zyc_simpo/` into your HA `config/custom_components/`
 folder and restart.
 
 ## Setup
+[![Open your Home Assistant instance and start setting up ZYC Simpo 5000.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=zyc_simpo)
+
 **Settings → Devices & services → Add integration → “ZYC Simpo 5000”**, then
 enter the dongle's **IP address**. The number of battery modules is detected
 automatically. The polling interval (default **60 s**) is configurable under the

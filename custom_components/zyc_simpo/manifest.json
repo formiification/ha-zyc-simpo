@@ -1,6 +1,9 @@
 {
   "domain": "zyc_simpo",
   "name": "ZYC Simpo 5000",
+  "categories": [
+    "energy.solar_batteries"
+  ],
   "codeowners": [
     "@formiification"
   ],
@@ -10,5 +13,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/formiification/ha-zyc-simpo/issues",
   "requirements": [],
-  "version": "1.0.3"
+  "version": "1.0.4"
 }
