@@ -1,6 +1,6 @@
 # ZYC Simpo 5000 — Home Assistant integration
 
-[![hacs][hacs-badge]][hacs]
+[![Marketplace][marketplace-badge]][marketplace]
 [![Validate][validate-badge]][validate]
 [![License: MIT][license-badge]](LICENSE)
 
@@ -38,16 +38,15 @@ discharging.
 
 ## Installation
 
-### Marketplace / HACS (one click)
-[![Open your Home Assistant instance and open this repository.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=formiification&repository=ha-zyc-simpo&category=integration)
+### Marketplace (one click)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=formiification&repository=ha-zyc-simpo&category=integration)
 
-The button opens the repository in the **Marketplace** (Home Assistant 2026.11+,
-*Settings → Marketplace*) or in **HACS** on older versions, and offers to add it
-if it is not known yet. Install **ZYC Simpo 5000**; no restart is needed for a
-first install.
+ZYC Simpo 5000 is in the default Marketplace catalog (Home Assistant 2026.11+).
+The button opens it in **Settings → Marketplace**; click **Download**. No restart
+is needed for a first install.
 
-Prefer to do it by hand? In HACS: ⋮ → **Custom repositories** → add
-`https://github.com/formiification/ha-zyc-simpo` with category **Integration**.
+Prefer to search? **Settings → Marketplace**, search for **ZYC Simpo 5000**.
+On Home Assistant older than 2026.11, find it the same way in **HACS**.
 
 ### Manual
 Copy `custom_components/zyc_simpo/` into your HA `config/custom_components/`
@@ -85,8 +84,8 @@ help of Claude Code.
 ## License
 [MIT](LICENSE)
 
-[hacs]: https://github.com/hacs/integration
-[hacs-badge]: https://img.shields.io/badge/HACS-Custom-41BDF5.svg
+[marketplace]: https://my.home-assistant.io/redirect/marketplace_repository/?owner=formiification&repository=ha-zyc-simpo&category=integration
+[marketplace-badge]: https://img.shields.io/badge/Marketplace-Default-41BDF5.svg
 [validate]: https://github.com/formiification/ha-zyc-simpo/actions/workflows/validate.yml
 [validate-badge]: https://github.com/formiification/ha-zyc-simpo/actions/workflows/validate.yml/badge.svg
 [license-badge]: https://img.shields.io/badge/License-MIT-green.svg
