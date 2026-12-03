@@ -6,6 +6,7 @@ from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -71,7 +72,24 @@ class ZycCoordinator(DataUpdateCoordinator[dict]):
             )
         if self._reload_needed:
             self.hass.config_entries.async_schedule_reload(self.entry.entry_id)
+        self._sync_sw_versions(data)
         return data
+
+    def _sync_sw_versions(self, data: dict) -> None:
+        """Keep each module device's firmware (sw_version) current.
+
+        DeviceInfo is applied only when entities are created, so without this a
+        firmware update (picked up on the next discovery scan) would not reach
+        the device page until the integration was reloaded.
+        """
+        reg = dr.async_get(self.hass)
+        for module in data.get("modules", {}).values():
+            serial, fw = module.get("serial"), module.get("firmware")
+            if not serial or not fw:
+                continue
+            dev = reg.async_get_device(identifiers={(DOMAIN, serial)})
+            if dev is not None and dev.sw_version != fw:
+                reg.async_update_device(dev.id, sw_version=fw)
 
     def _poll(self) -> dict:
         try:

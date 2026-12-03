@@ -89,6 +89,27 @@ Also keep in mind:
 - For large banks (e.g. 16 modules), a longer polling interval (120–300 s) keeps
   the dongle and the BMS bus less busy. Change it under the integration's **Configure** (options).
 
+### Firmware version looks wrong after adding or updating modules
+Each module reports **two** firmware versions in one register (the 0x04 block),
+plus a build byte. Which of the two is in use is not tied to a fixed slot. On a
+bank with old (M05) and new (M07) modules the raw values were:
+
+| Module | Slot 1 | Slot 2 | Build | ZYC portal |
+|---|---|---|---|---|
+| master (old) | 2.32 | 2.32 | 0x12 | 2.32 |
+| old slaves | 2.32 | 2.31 | 0x12 | 2.32 |
+| new modules | 2.31 | 2.32 | 0x23 | 2.32 |
+
+The portal value was always the **higher** of the two, which looks like a
+dual-bank (A/B) firmware layout: an update goes to the inactive bank and the
+module switches to it. We did not find a register that tells which bank is active, so
+since v1.0.5 the *Firmware* sensor shows the newer version. Both raw slots and the build
+byte are available as attributes (`bank_1`, `bank_2`, `build`). Up to v1.0.4 the
+integration always read slot 1, which showed new modules as 2.31.0.
+
+The firmware is re-read on every periodic module scan (about every 20 polls), and the
+module's device page follows it without a reload.
+
 ## How it works
 Reverse-engineered from the ZYC Assist Android app. The dongle runs a framed TCP
 server on port 8888 (`F2 03 <addr> <cmd> 00 01 <len>` + CRC16/Modbus), reachable

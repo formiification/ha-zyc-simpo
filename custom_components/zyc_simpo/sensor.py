@@ -38,6 +38,7 @@ class ZycSensorDescription(SensorEntityDescription):
     """Describes a ZYC sensor and how to read its value from a data dict."""
 
     value_fn: Callable[[dict], float | int | None]
+    attr_fn: Callable[[dict], dict | None] | None = None
 
 
 MODULE_SENSORS: tuple[ZycSensorDescription, ...] = (
@@ -170,6 +171,11 @@ MODULE_SENSORS: tuple[ZycSensorDescription, ...] = (
         translation_key="firmware",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.get("firmware"),
+        # both firmware slots + build byte from the 0x04 block (see zyc.decode_firmware)
+        attr_fn=lambda d: (
+            {k: v for k, v in d["firmware_info"].items() if k != "version"}
+            if d.get("firmware_info") else None
+        ),
     ),
 )
 
@@ -327,6 +333,15 @@ class ZycModuleSensor(ZycBaseSensor):
         if module is None:
             return None
         return self.entity_description.value_fn(module)
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        if self.entity_description.attr_fn is None:
+            return None
+        module = self.coordinator.data["modules"].get(self._addr)
+        if module is None:
+            return None
+        return self.entity_description.attr_fn(module)
 
 
 class ZycCellSensor(CoordinatorEntity[ZycCoordinator], SensorEntity):

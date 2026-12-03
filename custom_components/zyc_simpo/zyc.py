@@ -76,6 +76,38 @@ def _decode_module(p: bytes) -> dict:
     }
 
 
+def decode_firmware(b: bytes) -> dict | None:
+    """Decode the 6-byte 0x04 block: two firmware versions plus a build byte.
+
+    Layout: [minor_1, major_1, minor_2, major_2, build, patch]. A module holds
+    TWO versions, and which one is in use is not fixed to a slot. On an 8+8
+    module bank (old M05 and new M07 hardware), the ZYC portal showed 2.32 for every module, while
+    the raw blocks were:
+
+        master (old)   20 02 20 02 12 00   -> 2.32 / 2.32
+        old slaves     20 02 1f 02 12 00   -> 2.32 / 2.31
+        new modules    1f 02 20 02 23 00   -> 2.31 / 2.32
+
+    So the portal value is the HIGHER of the two in every case. This looks like
+    a dual-bank (A/B) bootloader: an update is written to the inactive bank and
+    the module switches to it, so the old image stays in the other slot. No
+    register telling the active bank was found, so the reported firmware is the
+    newer of the two versions. Both raw versions and the build byte are kept for
+    diagnostics. (Up to v1.0.4 the first slot was always reported, which showed
+    the new modules as 2.31.0.)
+    """
+    if len(b) < 6:
+        return None
+    slots = [(b[1], b[0]), (b[3], b[2])]
+    major, minor = max(slots)
+    return {
+        "version": f"{major}.{minor}.{b[5]}",
+        "bank_1": f"{b[1]}.{b[0]}",
+        "bank_2": f"{b[3]}.{b[2]}",
+        "build": b[4],
+    }
+
+
 class ZycClient:
     """One short-lived connection per poll; modules read sequentially.
 
@@ -88,7 +120,9 @@ class ZycClient:
         self._port = port
         self._timeout = timeout
         self._serials: dict[int, str] = {}  # addr -> serial, cached (static)
-        self._firmware: dict[int, str] = {}  # addr -> firmware, cached (static)
+        # addr -> decoded 0x04 block; refreshed on every discovery scan, so a
+        # firmware update shows up without reloading the integration
+        self._firmware: dict[int, dict] = {}
 
     def serials(self) -> dict[int, str]:
         """Return the cached addr -> serial map (serial is static per module)."""
@@ -124,23 +158,15 @@ class ZycClient:
             return None
         return ser.split(b"\x00", 1)[0].decode("ascii", "replace").strip()
 
-    def _read_firmware(self, sock: socket.socket, addr: int) -> str | None:
-        """Decode the module firmware version from the 0x04 block.
-
-        0x04 = [fw_minor, fw_major, aux_minor, aux_major, build, fw_patch],
-        i.e. two "minor, major" version pairs. The FIRST pair (b[0], b[1]) is
-        the firmware the ZYC portal reports and is uniform across the bank
-        (e.g. 2.32.0). The second pair (b[2], b[3]) is a separate version that
-        tracks the master/slave role (the master module reads one minor higher),
-        not the user-facing firmware -- decoding it here was the original bug.
-        """
+    def _read_firmware(self, sock: socket.socket, addr: int) -> dict | None:
+        """Read and decode the 0x04 firmware block of one module."""
         try:
             b, ok = self._read_frame(sock, addr, 0x04, 6)
         except (OSError, ZycError):
             return None
-        if not ok or len(b) < 6:
+        if not ok:
             return None
-        return f"{b[1]}.{b[0]}.{b[5]}"
+        return decode_firmware(b)
 
     def _read_block(self, sock: socket.socket, addr: int) -> dict | None:
         """Read the 0xC0 realtime block for one module (serial from cache)."""
@@ -152,7 +178,9 @@ class ZycClient:
             return None
         data = _decode_module(blk)
         data["serial"] = self._serials.get(addr)
-        data["firmware"] = self._firmware.get(addr)
+        fw = self._firmware.get(addr)
+        data["firmware"] = fw["version"] if fw else None
+        data["firmware_info"] = fw
         return data
 
     def _read_cells(self, sock: socket.socket, addr: int) -> list[int] | None:
@@ -175,6 +203,10 @@ class ZycClient:
         if firmware is not None:
             self._firmware[addr] = firmware
         return self._read_block(sock, addr)
+
+    def firmware(self) -> dict[int, dict]:
+        """Return the cached addr -> decoded firmware block map."""
+        return dict(self._firmware)
 
     def discover(self) -> list[int]:
         """Probe module addresses and return every one that responds.
@@ -225,6 +257,11 @@ class ZycClient:
                     serial = self._read_serial(sock, addr)
                     if serial:
                         self._serials[addr] = serial
+                if addr not in self._firmware:
+                    # missed at discovery (transient timeout): fill it in now
+                    fw = self._read_firmware(sock, addr)
+                    if fw is not None:
+                        self._firmware[addr] = fw
                 m = self._read_block(sock, addr) or self._read_block(sock, addr)
                 if m is not None:
                     cells = self._read_cells(sock, addr)
