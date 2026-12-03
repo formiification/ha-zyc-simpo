@@ -69,6 +69,26 @@ The bank is re-scanned on every startup, so expanding the bank or removing a dea
 module is handled without reconfiguring. A removed module's entities go
 *unavailable* (not broken) and its leftover device can be deleted from the UI.
 
+## Troubleshooting
+
+### Port 8888 refuses connections on the LAN
+Sometimes the dongle stays reachable on the LAN (it answers ping and its
+web page on port 80 opens) but **refuses TCP connections on port 8888**. The
+integration then shows every module as *unavailable*. We saw this after expanding the bank with new modules:
+the port stayed closed through power-cycles of the dongle and with its internet
+access blocked.
+
+**Workaround:** connect a phone (or any Wi-Fi device) to the dongle's own
+access point (`ZYCA_<serial>`). The LAN listener on port 8888 came back right after that,
+without a restart, and the integration recovered by itself. You can disconnect the
+phone afterwards.
+
+Also keep in mind:
+- The dongle serves **one TCP client at a time**. Close ZYC Assist (or any
+  other local tool using port 8888) while the integration is running.
+- For large banks (e.g. 16 modules), a longer polling interval (120–300 s) keeps
+  the dongle and the BMS bus less busy. Change it under the integration's **Configure** (options).
+
 ## How it works
 Reverse-engineered from the ZYC Assist Android app. The dongle runs a framed TCP
 server on port 8888 (`F2 03 <addr> <cmd> 00 01 <len>` + CRC16/Modbus), reachable
