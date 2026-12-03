@@ -316,9 +316,15 @@ class ZycModuleSensor(ZycBaseSensor):
             manufacturer=MANUFACTURER,
             model=MODEL,
             serial_number=module.get("serial"),
-            sw_version=module.get("firmware"),
             via_device=(DOMAIN, entry.entry_id),
         )
+        # Entities are built from the persisted {addr: serial} set, so `module`
+        # carries no firmware. Passing sw_version=None here cleared the device's
+        # firmware on every setup; take it from the first poll instead, or leave
+        # the field alone (the coordinator keeps it in sync afterwards).
+        live = ((coordinator.data or {}).get("modules") or {}).get(addr) or {}
+        if live.get("firmware"):
+            self._attr_device_info["sw_version"] = live["firmware"]
 
     @property
     def available(self) -> bool:
