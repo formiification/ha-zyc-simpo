@@ -23,12 +23,13 @@ Per module (device *ZYC Module N*):
 voltage · current · power · temperature · **state of charge** ·
 **state of health** · **cell imbalance** (max−min mV) with cell voltage max/min
 and **individual `Cell 1`…`Cell 16` voltages** · remaining & full capacity ·
-charge/discharge voltage & current limits · firmware · a **BMS warning** binary
-sensor.
+charge/discharge voltage & current limits · **cycle count** · firmware · a
+**BMS warning** binary sensor.
 
 Whole bank (device *ZYC Simpo Bank*):
 total current & power (summed) · average voltage & temperature · pack **state of
-charge** (the value the BMS reports to the inverter) · average & minimum state of
+charge** and **charge/discharge voltage & current limits** (the values the BMS
+reports to the inverter) · average & minimum state of
 health · **worst cell imbalance** across the bank · total remaining & full
 capacity · cumulative **energy charged / discharged** (kWh, for the Energy
 dashboard) · a bank-wide BMS warning.
