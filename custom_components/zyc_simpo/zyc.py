@@ -76,6 +76,10 @@ def _decode_module(p: bytes) -> dict:
     }
 
 
+# Pack limits from the 0x80 block, in the order of their offsets 56/58/63/65.
+PACK_LIMIT_KEYS = ("pack_cvl_v", "pack_ccl_a", "pack_dvl_v", "pack_dcl_a")
+
+
 def decode_firmware(b: bytes) -> dict | None:
     """Decode the 6-byte 0x04 block: two firmware versions plus a build byte.
 
@@ -247,6 +251,7 @@ class ZycClient:
         """Read all given modules over one connection and compute aggregates."""
         modules: dict[int, dict] = {}
         pack_soc: float | None = None
+        pack_limits: dict[str, float | None] = dict.fromkeys(PACK_LIMIT_KEYS)
         with self._connect() as sock:
             sock.settimeout(POLL_TIMEOUT)
             for addr in addrs:
@@ -271,12 +276,18 @@ class ZycClient:
                         m["cell_v_min"] = min(cells)
                         m["cell_v_delta"] = max(cells) - min(cells)
                     modules[addr] = m
-            # Pack-level block (0x80): [28] is the pack SOC the BMS reports to
-            # the inverter/Cerbo. Read via the master address.
+            # Pack-level block (0x80), read via the master address: [28] is the
+            # pack SOC the BMS reports to the inverter/Cerbo, and [56]/[58]/[63]/[65]
+            # are the pack CVL/CCL/DVL/DCL it reports (x0.1 V / x0.1 A; same 2/5/2
+            # spacing as the per-module limits in 0xC0). The pack current limits
+            # equal 0.85 x the sum of the module limits.
             try:
                 p80, ok80 = self._read_frame(sock, addrs[0], 0x80, 103)
                 if ok80 and len(p80) >= 30:
                     pack_soc = round(_u16(p80, 28) * 0.1, 1)
+                if ok80 and len(p80) >= 67:
+                    for key, off in zip(PACK_LIMIT_KEYS, (56, 58, 63, 65)):
+                        pack_limits[key] = round(_u16(p80, off) * 0.1, 1)
             except (OSError, ZycError):
                 pack_soc = None
         if not modules:
@@ -308,6 +319,7 @@ class ZycClient:
             "remaining_ah_sum": round(sum(m["remaining_ah"] for m in vals), 1),
             "full_ah_sum": round(sum(m["full_ah"] for m in vals), 1),
             "module_count": len(vals),
+            **pack_limits,
         }
         return {"modules": modules, "aggregate": aggregate}
 

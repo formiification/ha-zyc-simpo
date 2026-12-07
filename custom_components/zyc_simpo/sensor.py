@@ -180,6 +180,40 @@ MODULE_SENSORS: tuple[ZycSensorDescription, ...] = (
 )
 
 AGGREGATE_SENSORS: tuple[ZycSensorDescription, ...] = (
+    # Pack limits the BMS reports to the inverter (0x80 block); same names as the
+    # per-module limit sensors, shown on the bank device.
+    ZycSensorDescription(
+        key="pack_cvl_v",
+        translation_key="charge_voltage_limit",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("pack_cvl_v"),
+    ),
+    ZycSensorDescription(
+        key="pack_ccl_a",
+        translation_key="charge_current_limit",
+        device_class=SensorDeviceClass.CURRENT,
+        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("pack_ccl_a"),
+    ),
+    ZycSensorDescription(
+        key="pack_dvl_v",
+        translation_key="discharge_voltage_limit",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("pack_dvl_v"),
+    ),
+    ZycSensorDescription(
+        key="pack_dcl_a",
+        translation_key="discharge_current_limit",
+        device_class=SensorDeviceClass.CURRENT,
+        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d.get("pack_dcl_a"),
+    ),
     ZycSensorDescription(
         key="current_a_sum",
         translation_key="current_total",
