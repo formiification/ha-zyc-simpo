@@ -34,6 +34,7 @@
       "temperature": { "name": "Temperatura" },
       "soc": { "name": "Stan naładowania" },
       "soh": { "name": "Stan zdrowia" },
+      "cycle_count": { "name": "Liczba cykli" },
       "cell_delta": { "name": "Rozbalansowanie ogniw" },
       "cell_max": { "name": "Napięcie ogniwa max" },
       "cell_min": { "name": "Napięcie ogniwa min" },

@@ -64,6 +64,9 @@ def _decode_module(p: bytes) -> dict:
         # Direct per-module SOC register (0xc0[74]); matches the Cerbo reading.
         "soc_pct": round(_u16(p, 74) * 0.1, 1),
         "soh_pct": round(_u16(p, 30) * 0.1, 1),
+        # Cycle count (0xc0[60], u16): about a year of use gave 324-338 on the
+        # older modules, 7 on modules a few days old.
+        "cycle_count": _u16(p, 60),
         # Cell extremes (mV) for imbalance monitoring (matches portal Vmax/Vmin).
         "cell_v_max": _u16(p, 35),
         "cell_v_min": _u16(p, 37),

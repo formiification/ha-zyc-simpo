@@ -90,6 +90,13 @@ MODULE_SENSORS: tuple[ZycSensorDescription, ...] = (
         value_fn=lambda d: d["soh_pct"],
     ),
     ZycSensorDescription(
+        key="cycle_count",
+        translation_key="cycle_count",
+        icon="mdi:battery-sync",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=lambda d: d.get("cycle_count"),
+    ),
+    ZycSensorDescription(
         key="cell_v_delta",
         translation_key="cell_delta",
         device_class=SensorDeviceClass.VOLTAGE,

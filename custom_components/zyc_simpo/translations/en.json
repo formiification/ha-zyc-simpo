@@ -34,6 +34,7 @@
       "temperature": { "name": "Temperature" },
       "soc": { "name": "State of charge" },
       "soh": { "name": "State of health" },
+      "cycle_count": { "name": "Cycle count" },
       "cell_delta": { "name": "Cell imbalance" },
       "cell_max": { "name": "Cell voltage max" },
       "cell_min": { "name": "Cell voltage min" },
